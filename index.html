@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Open Travel Itinerary – plan trips, track budgets, and build day-by-day itineraries." />
+  <title>Open Travel Itinerary</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ═══ HEADER ═══════════════════════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button class="nav-back" id="btnBack" aria-label="Go back" hidden>
+        &#8592; Back
+      </button>
+      <h1 class="app-logo" id="appTitle">✈ Open Travel Itinerary</h1>
+      <button class="btn btn-primary" id="btnNewTrip">+ New Trip</button>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN CONTENT ══════════════════════════════════════════════════════ -->
+  <main id="appMain" class="app-main">
+
+    <!-- ── Dashboard ────────────────────────────────────────────────────── -->
+    <section id="viewDashboard" class="view active">
+      <div class="dashboard-hero">
+        <h2>My Trips</h2>
+        <p class="subtitle">Plan your next adventure</p>
+      </div>
+
+      <div id="tripStats" class="stats-bar" hidden>
+        <div class="stat-card"><span id="statTotal">0</span><label>Trips</label></div>
+        <div class="stat-card"><span id="statUpcoming">0</span><label>Upcoming</label></div>
+        <div class="stat-card"><span id="statPast">0</span><label>Past</label></div>
+      </div>
+
+      <div id="tripList" class="trip-grid">
+        <div class="empty-state" id="emptyDashboard">
+          <div class="empty-icon">🗺️</div>
+          <h3>No trips yet</h3>
+          <p>Click <strong>+ New Trip</strong> to start planning!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Trip Form (Create / Edit) ─────────────────────────────────────── -->
+    <section id="viewTripForm" class="view">
+      <div class="view-header">
+        <h2 id="tripFormTitle">New Trip</h2>
+      </div>
+      <form id="tripForm" class="form-card" novalidate>
+        <input type="hidden" id="tripId" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tripName">Trip Name *</label>
+            <input type="text" id="tripName" placeholder="e.g. Summer in Japan" required />
+          </div>
+          <div class="form-group">
+            <label for="tripDestination">Destination *</label>
+            <input type="text" id="tripDestination" placeholder="e.g. Tokyo, Japan" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tripStartDate">Start Date *</label>
+            <input type="date" id="tripStartDate" required />
+          </div>
+          <div class="form-group">
+            <label for="tripEndDate">End Date *</label>
+            <input type="date" id="tripEndDate" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tripBudget">Total Budget</label>
+            <input type="number" id="tripBudget" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label for="tripCurrency">Currency</label>
+            <select id="tripCurrency">
+              <option value="USD">USD – US Dollar</option>
+              <option value="EUR">EUR – Euro</option>
+              <option value="GBP">GBP – British Pound</option>
+              <option value="JPY">JPY – Japanese Yen</option>
+              <option value="PHP">PHP – Philippine Peso</option>
+              <option value="AUD">AUD – Australian Dollar</option>
+              <option value="CAD">CAD – Canadian Dollar</option>
+              <option value="SGD">SGD – Singapore Dollar</option>
+              <option value="KRW">KRW – South Korean Won</option>
+              <option value="THB">THB – Thai Baht</option>
+              <option value="INR">INR – Indian Rupee</option>
+              <option value="MXN">MXN – Mexican Peso</option>
+              <option value="BRL">BRL – Brazilian Real</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tripNotes">Notes</label>
+          <textarea id="tripNotes" rows="3" placeholder="Visa requirements, travel tips, accommodation links…"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="tripCoverEmoji">Cover Emoji</label>
+          <input type="text" id="tripCoverEmoji" maxlength="2" placeholder="🏝️" class="emoji-input" />
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="btnCancelTrip">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveTrip">Save Trip</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ── Trip Detail ───────────────────────────────────────────────────── -->
+    <section id="viewTripDetail" class="view">
+      <div class="trip-hero" id="tripDetailHero">
+        <div class="trip-hero-emoji" id="detailEmoji">✈️</div>
+        <div class="trip-hero-info">
+          <h2 id="detailName">Trip Name</h2>
+          <p id="detailDestination">Destination</p>
+          <p id="detailDates" class="trip-dates"></p>
+        </div>
+        <div class="trip-hero-actions">
+          <button class="btn btn-ghost btn-sm" id="btnEditTrip">Edit</button>
+          <button class="btn btn-danger btn-sm" id="btnDeleteTrip">Delete</button>
+        </div>
+      </div>
+
+      <!-- Tab Nav -->
+      <nav class="tab-nav" role="tablist">
+        <button class="tab-btn active" data-tab="itinerary" role="tab" aria-selected="true">📅 Itinerary</button>
+        <button class="tab-btn" data-tab="budget" role="tab" aria-selected="false">💰 Budget</button>
+        <button class="tab-btn" data-tab="packing" role="tab" aria-selected="false">🧳 Packing</button>
+        <button class="tab-btn" data-tab="map" role="tab" aria-selected="false">🗺️ Map</button>
+        <button class="tab-btn" data-tab="weather" role="tab" aria-selected="false">🌤️ Weather</button>
+      </nav>
+
+      <!-- ── Itinerary Tab ──────────────────────────────────────────────── -->
+      <div id="tabItinerary" class="tab-panel active">
+        <div class="tab-toolbar">
+          <button class="btn btn-primary btn-sm" id="btnAddActivity">+ Add Activity</button>
+          <button class="btn btn-ghost btn-sm" id="btnExportItinerary">Export</button>
+        </div>
+
+        <!-- Add/Edit Activity Form -->
+        <div id="activityForm" class="inline-form" hidden>
+          <h4 id="activityFormTitle">Add Activity</h4>
+          <input type="hidden" id="activityId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label for="activityDay">Day</label>
+              <select id="activityDay"></select>
+            </div>
+            <div class="form-group">
+              <label for="activityTime">Time</label>
+              <input type="time" id="activityTime" />
+            </div>
+            <div class="form-group">
+              <label for="activityType">Type</label>
+              <select id="activityType">
+                <option value="activity">🎯 Activity</option>
+                <option value="food">🍜 Food &amp; Drink</option>
+                <option value="transport">🚌 Transport</option>
+                <option value="accommodation">🏨 Accommodation</option>
+                <option value="sightseeing">📸 Sightseeing</option>
+                <option value="shopping">🛍️ Shopping</option>
+                <option value="other">📌 Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="activityTitle">Title *</label>
+            <input type="text" id="activityTitle" placeholder="e.g. Visit Senso-ji Temple" required />
+          </div>
+          <div class="form-group">
+            <label for="activityLocation">Location</label>
+            <input type="text" id="activityLocation" placeholder="Address or place name" />
+          </div>
+          <div class="form-group">
+            <label for="activityNotes">Notes</label>
+            <textarea id="activityNotes" rows="2" placeholder="Booking reference, tips…"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnCancelActivity">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveActivity">Save</button>
+          </div>
+        </div>
+
+        <div id="itineraryDays"></div>
+      </div>
+
+      <!-- ── Budget Tab ─────────────────────────────────────────────────── -->
+      <div id="tabBudget" class="tab-panel">
+        <div id="budgetSummary" class="budget-summary-bar"></div>
+
+        <div class="tab-toolbar">
+          <button class="btn btn-primary btn-sm" id="btnAddExpense">+ Add Expense</button>
+        </div>
+
+        <!-- Add/Edit Expense Form -->
+        <div id="expenseForm" class="inline-form" hidden>
+          <h4 id="expenseFormTitle">Add Expense</h4>
+          <input type="hidden" id="expenseId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label for="expenseCategory">Category</label>
+              <select id="expenseCategory">
+                <option value="accommodation">🏨 Accommodation</option>
+                <option value="food">🍜 Food &amp; Drink</option>
+                <option value="transport">🚌 Transport</option>
+                <option value="activity">🎯 Activities</option>
+                <option value="shopping">🛍️ Shopping</option>
+                <option value="health">💊 Health</option>
+                <option value="other">📌 Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="expenseDate">Date</label>
+              <input type="date" id="expenseDate" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="expenseDescription">Description *</label>
+              <input type="text" id="expenseDescription" placeholder="e.g. Hotel night 1" required />
+            </div>
+            <div class="form-group">
+              <label for="expenseAmount">Amount *</label>
+              <input type="number" id="expenseAmount" placeholder="0.00" min="0" step="0.01" required />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnCancelExpense">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveExpense">Save</button>
+          </div>
+        </div>
+
+        <div id="expenseList" class="expense-list"></div>
+      </div>
+
+      <!-- ── Packing Tab ─────────────────────────────────────────────────── -->
+      <div id="tabPacking" class="tab-panel">
+        <div class="tab-toolbar">
+          <div class="packing-add-row">
+            <input type="text" id="packingItemInput" placeholder="Add item…" class="packing-input" />
+            <select id="packingCategory">
+              <option value="essentials">📄 Essentials</option>
+              <option value="clothing">👕 Clothing</option>
+              <option value="toiletries">🪥 Toiletries</option>
+              <option value="electronics">🔌 Electronics</option>
+              <option value="health">💊 Health</option>
+              <option value="entertainment">🎮 Entertainment</option>
+              <option value="other">📦 Other</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="btnAddPackingItem">Add</button>
+          </div>
+          <div class="packing-progress" id="packingProgress"></div>
+        </div>
+        <div id="packingList" class="packing-list"></div>
+      </div>
+
+      <!-- ── Map Tab ────────────────────────────────────────────────────── -->
+      <div id="tabMap" class="tab-panel">
+        <div id="mapContainer" class="map-container">
+          <div id="mapPlaceholder" class="api-placeholder">
+            <div class="placeholder-icon">🗺️</div>
+            <h3>Maps Integration</h3>
+            <p>Add your <strong>Google Maps API key</strong> to <code>config.js</code> to enable the interactive map.</p>
+            <ol class="setup-steps">
+              <li>Copy <code>config.example.js</code> → <code>config.js</code></li>
+              <li>Get a key at <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a></li>
+              <li>Paste the key into <code>googleMapsApiKey</code></li>
+              <li>Reload the page</li>
+            </ol>
+            <p class="dim">Your saved activity locations will appear as pins on the map.</p>
+          </div>
+          <div id="googleMap" hidden></div>
+        </div>
+      </div>
+
+      <!-- ── Weather Tab ────────────────────────────────────────────────── -->
+      <div id="tabWeather" class="tab-panel">
+        <div id="weatherContainer">
+          <div id="weatherPlaceholder" class="api-placeholder">
+            <div class="placeholder-icon">🌤️</div>
+            <h3>Weather Forecast</h3>
+            <p>Add your <strong>OpenWeatherMap API key</strong> to <code>config.js</code> to see a 5-day forecast.</p>
+            <ol class="setup-steps">
+              <li>Copy <code>config.example.js</code> → <code>config.js</code></li>
+              <li>Get a free key at <a href="https://openweathermap.org/api" target="_blank" rel="noopener">openweathermap.org/api</a></li>
+              <li>Paste the key into <code>openWeatherApiKey</code></li>
+              <li>Reload the page</li>
+            </ol>
+          </div>
+          <div id="weatherData" hidden></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══ MODAL (confirm dialogs) ══════════════════════════════════════════ -->
+  <div id="modal" class="modal-overlay" hidden role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <p id="modalMessage"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+        <button class="btn btn-danger" id="modalConfirm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TOAST ════════════════════════════════════════════════════════════ -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ═══ SCRIPTS ══════════════════════════════════════════════════════════ -->
+  <!--
+    Optional: load YOUR config.js before the app scripts.
+    config.js is gitignored — users create it from config.example.js.
+  -->
+  <script>
+    // Gracefully skip missing config.js
+    (function() {
+      var s = document.createElement('script');
+      s.src = 'config.js';
+      s.onerror = function() {
+        window.TRAVEL_CONFIG = window.TRAVEL_CONFIG || {
+          googleMapsApiKey: '', openWeatherApiKey: '', currencyApiKey: '',
+          defaultCurrency: 'USD', temperatureUnit: 'metric', dateFormat: 'MM/DD/YYYY'
+        };
+      };
+      document.head.appendChild(s);
+    })();
+  </script>
+
+  <script src="js/storage.js"></script>
+  <script src="js/trips.js"></script>
+  <script src="js/itinerary.js"></script>
+  <script src="js/budget.js"></script>
+  <script src="js/packing.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

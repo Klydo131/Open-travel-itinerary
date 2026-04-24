@@ -1,0 +1,22 @@
+# User API configuration - NEVER commit this file
+config.js
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Node (if used for tooling only)
+node_modules/
+npm-debug.log*
+
+# Claude Code
+.claude/
