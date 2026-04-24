@@ -14,6 +14,24 @@ const Trips = (() => {
     other:         '📌',
   };
 
+  const CARD_GRADIENTS = [
+    'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',  // indigo → violet
+    'linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%)',  // sky → indigo
+    'linear-gradient(135deg, #10b981 0%, #0ea5e9 100%)',  // emerald → sky
+    'linear-gradient(135deg, #f97316 0%, #f43f5e 100%)',  // orange → rose
+    'linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)',  // pink → violet
+    'linear-gradient(135deg, #f59e0b 0%, #f97316 100%)',  // amber → orange
+    'linear-gradient(135deg, #14b8a6 0%, #6366f1 100%)',  // teal → indigo
+    'linear-gradient(135deg, #f43f5e 0%, #f97316 100%)',  // rose → orange
+  ];
+
+  function cardGradient(tripId) {
+    // Deterministic pick from palette based on ID characters
+    let hash = 0;
+    for (let i = 0; i < tripId.length; i++) hash = (hash * 31 + tripId.charCodeAt(i)) >>> 0;
+    return CARD_GRADIENTS[hash % CARD_GRADIENTS.length];
+  }
+
   // ── Helpers ────────────────────────────────────────────────
   function tripStatus(trip) {
     const now   = new Date();
@@ -77,7 +95,7 @@ const Trips = (() => {
     const nights = nightCount(trip.startDate, trip.endDate);
 
     card.innerHTML = `
-      <div class="trip-card-banner">${trip.coverEmoji || '✈️'}</div>
+      <div class="trip-card-banner" style="background:${cardGradient(trip.id)}">${trip.coverEmoji || '✈️'}</div>
       <div class="trip-card-body">
         <h3>${escHtml(trip.name)}</h3>
         <p class="trip-card-destination">📍 ${escHtml(trip.destination)}</p>
